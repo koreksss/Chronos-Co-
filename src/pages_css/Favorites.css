@@ -4,6 +4,7 @@
   min-height: 100vh;
   padding: 125px 5% 70px;
   background: #f3f5f8;
+  box-sizing: border-box;
 }
 
 .favorites-heading {
@@ -39,13 +40,16 @@
   font-size: 14px;
 }
 
-.favorites-grid {
+/* Сетка избранного */
+
+.favorites-page .product-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 30px;
 }
 
-.favorite-card {
+.favorites-page .product-card {
+  min-width: 0;
   background: #fff;
   border: 1px solid #dfe4ec;
   border-radius: 12px;
@@ -53,14 +57,14 @@
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.favorite-card:hover {
+.favorites-page .product-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 30px rgba(13, 35, 66, 0.09);
 }
 
 /* Изображения часов */
 
-.favorite-image {
+.favorites-page .product-image {
   position: relative;
   height: 330px;
   padding: 0;
@@ -71,7 +75,7 @@
   overflow: hidden;
 }
 
-.favorite-image a {
+.favorites-page .product-image a {
   display: flex;
   width: 100%;
   height: 100%;
@@ -79,23 +83,22 @@
   justify-content: center;
 }
 
-.favorite-image img {
+.favorites-page .product-image img {
   display: block;
-  width: 55%;
-  height: 55%;
+  width: 95%;
+  height: 95%;
   object-fit: contain;
   object-position: center;
-  transition: width 0.3s ease, height 0.3s ease;
+  transition: transform 0.3s ease;
 }
 
-.favorite-card:hover .favorite-image img {
-  width: 58%;
-  height: 58%;
+.favorites-page .product-card:hover .product-image img {
+  transform: scale(1.25);
 }
 
 /* Кнопка удаления */
 
-.favorite-remove {
+.favorites-page .favorite-button {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -110,48 +113,52 @@
   transition: transform 0.2s ease;
 }
 
-.favorite-remove:hover {
+.favorites-page .favorite-button:hover {
   transform: scale(1.12);
 }
 
 /* Информация о товаре */
 
-.favorite-info {
+.favorites-page .product-info {
   padding: 24px 27px 25px;
+  min-width: 0;
 }
 
-.favorite-brand {
+.favorites-page .product-brand {
   color: #71809a;
   font-size: 14px;
   letter-spacing: 1px;
 }
 
-.favorite-info h2 {
+.favorites-page .product-info h2 {
   margin: 8px 0 25px;
   color: #0d2342;
   font-size: 25px;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
-.favorite-bottom {
+.favorites-page .product-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
-.favorite-bottom strong {
+.favorites-page .product-bottom span {
   color: #0d2342;
   font-size: 19px;
+  font-weight: 600;
 }
 
-.favorite-bottom a {
+.favorites-page .product-bottom a {
   color: #536984;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.favorite-bottom a:hover {
+.favorites-page .product-bottom a:hover {
   color: #0d2342;
 }
 
@@ -205,4 +212,108 @@
   text-align: center;
   padding: 40px 15px;
   color: #536984;
+}
+
+/* Мобильная версия */
+
+@media (max-width: 768px) {
+  .favorites-page {
+    padding: 105px 16px 50px;
+  }
+
+  .favorites-heading {
+    margin-bottom: 35px;
+  }
+
+  .favorites-heading > span {
+    font-size: 11px;
+    letter-spacing: 4px;
+  }
+
+  .favorites-heading h1 {
+    font-size: 34px;
+    margin: 12px 0;
+  }
+
+  .favorites-heading > p {
+    font-size: 14px;
+  }
+
+  .favorites-count {
+    margin-top: 14px;
+  }
+
+  .favorites-page .product-grid {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) !important;
+    gap: 18px;
+  }
+
+  .favorites-page .product-card {
+    width: 100%;
+  }
+
+  .favorites-page .product-image {
+    height: clamp(230px, 58vw, 300px);
+  }
+
+  /* Увеличение часов на телефоне */
+
+  .favorites-page .product-image img {
+    width: 90%;
+    height: 90%;
+    max-width: none;
+    flex-shrink: 0;
+    transform: scale(1.6);
+  }
+
+  .favorites-page .product-card:hover .product-image img {
+    transform: scale(1.6);
+  }
+
+  .favorites-page .product-info {
+    padding: 16px;
+  }
+
+  .favorites-page .product-info h2 {
+    font-size: 20px;
+    margin: 8px 0 18px;
+  }
+
+  .favorites-page .product-brand {
+    font-size: 12px;
+  }
+
+  .favorites-page .product-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .favorites-page .product-bottom span {
+    font-size: 16px;
+  }
+
+  .favorites-page .favorite-button {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+  }
+
+  .favorites-empty {
+    margin: 40px auto;
+    padding: 40px 20px;
+  }
+}
+
+/* Узкие телефоны */
+
+@media (max-width: 400px) {
+  .favorites-page .product-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 360px;
+    margin: 0 auto;
+  }
 }

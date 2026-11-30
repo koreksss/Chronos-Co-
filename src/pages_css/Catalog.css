@@ -1,43 +1,439 @@
-/* Страница каталога */
+/* ========================================
+   СТРАНИЦА КАТАЛОГА CHRONOS & CO
+======================================== */
 
-.catalog {
-  padding-bottom: 40px;
+.catalog-page {
+  min-height: 100vh;
+  padding: 125px 20px 60px;
+  background: #f2f3f5;
+  color: #111827;
+  box-sizing: border-box;
 }
 
 /* Заголовок каталога */
 
-.catalog .section-heading {
-  padding: 125px 20px 0;
+.catalog-heading {
+  max-width: 800px;
+  margin: 0 auto 50px;
   text-align: center;
-  margin-bottom: 50px;
 }
 
-.catalog .section-heading p {
-  margin: 0 0 10px;
-  color: #718096;
-  font-size: 13px;
-  letter-spacing: 3px;
+.catalog-heading span {
+  display: block;
+  margin-bottom: 12px;
+  color: #647b9b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 4px;
 }
 
-.catalog .section-heading h1 {
-  margin: 0;
+.catalog-heading h1 {
+  margin: 0 0 15px;
   color: #071a36;
-  font-size: 36px;
+  font-size: 38px;
   font-weight: 500;
 }
 
-/* Сброс фильтра по бренду */
+.catalog-heading p {
+  margin: 0;
+  color: #596579;
+  font-size: 15px;
+  line-height: 1.7;
+}
 
-.catalog-reset {
-  display: inline-block;
-  margin-top: 18px;
+/* Фильтр по бренду */
+
+.catalog-filter {
+  max-width: 1300px;
+  margin: 0 auto 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.catalog-filter p {
+  margin: 0;
+  color: #536174;
+  font-size: 14px;
+}
+
+.catalog-filter strong {
+  color: #071a36;
+}
+
+.catalog-filter a,
+.catalog-empty a {
   color: #536174;
   font-size: 14px;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
-.catalog-reset:hover {
+.catalog-filter a:hover,
+.catalog-empty a:hover {
   color: #071a36;
   text-decoration: underline;
+}
+
+/* Сетка товаров */
+
+.catalog-grid {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+}
+
+/* Карточка товара */
+
+.catalog-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid #e1e4e8;
+  border-radius: 10px;
+  background: #ffffff;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.catalog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(7, 26, 54, 0.09);
+}
+
+/* Изображение товара */
+
+.catalog-card-image-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 330px;
+  overflow: hidden;
+
+  background: #071a36;
+}
+
+.catalog-card-image-link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+
+  object-fit: contain;
+  object-position: center;
+
+  transform: scale(1.28);
+  transition: transform 0.4s ease;
+}
+
+.catalog-card:hover .catalog-card-image-link img {
+  transform: scale(1.30);
+}
+
+/* Кнопка избранного */
+
+.catalog-card .favorite-button {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+
+  width: 42px;
+  height: 42px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #dfe3e8;
+  border-radius: 50%;
+
+  background: #ffffff;
+  color: #0d2342;
+
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.catalog-card .favorite-button:hover {
+  transform: scale(1.08);
+}
+
+.catalog-card .favorite-button.active {
+  color: #e53945;
+}
+
+/* Информация о товаре */
+
+.catalog-card-info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  min-width: 0;
+  padding: 22px;
+}
+
+.catalog-card-brand {
+  margin: 0 0 7px;
+
+  color: #596579;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.catalog-card-info h2 {
+  margin: 0 0 8px;
+
+  color: #071a36;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.catalog-card-category {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* Цена */
+
+.catalog-card-price {
+  margin: 22px 0 18px;
+
+  color: #071a36;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Кнопка подробнее */
+
+.catalog-details-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #0d2342;
+  border-radius: 5px;
+
+  background: #ffffff;
+  color: #0d2342;
+
+  font-size: 14px;
+  text-decoration: none;
+  text-align: center;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.catalog-details-button:hover {
+  background: #edf1f6;
+}
+
+/* Кнопка корзины */
+
+.catalog-cart-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 12px 16px;
+
+  border: 1px solid #0d2342;
+  border-radius: 5px;
+
+  background: #0d2342;
+  color: #ffffff;
+
+  font-size: 14px;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.catalog-cart-button:hover:not(:disabled) {
+  background: #193b65;
+}
+
+.catalog-cart-button:disabled {
+  background: #e9eef4;
+  border-color: #d5deea;
+  color: #0d2342;
+  cursor: default;
+}
+
+/* Пустой каталог */
+
+.catalog-empty {
+  max-width: 600px;
+  margin: 70px auto;
+  padding: 40px 25px;
+
+  text-align: center;
+
+  background: #ffffff;
+  border: 1px solid #e1e4e8;
+  border-radius: 8px;
+}
+
+.catalog-empty h2 {
+  margin: 0 0 12px;
+  color: #071a36;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.catalog-empty p {
+  margin: 0 0 20px;
+  color: #596579;
+  font-size: 14px;
+}
+
+/* Загрузка */
+
+.catalog-page > p {
+  text-align: center;
+  color: #596579;
+  font-size: 15px;
+}
+
+/* Планшеты */
+
+@media (max-width: 900px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .catalog-card-image-link {
+    height: 300px;
+  }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 600px) {
+  .catalog-page {
+    padding: 110px 16px 45px;
+  }
+
+  .catalog-heading {
+    margin-bottom: 30px;
+  }
+
+  .catalog-heading h1 {
+    font-size: 28px;
+  }
+
+  .catalog-heading span {
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+
+  .catalog-heading p {
+    font-size: 13px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .catalog-card-image-link {
+    height: clamp(170px, 48vw, 240px);
+  }
+
+  .catalog-card-image-link img {
+    padding: 8px;
+  }
+
+  .catalog-card-info {
+    padding: 13px;
+  }
+
+  .catalog-card-brand {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .catalog-card-info h2 {
+    font-size: 17px;
+  }
+
+  .catalog-card-category {
+    font-size: 11px;
+  }
+
+  .catalog-card-price {
+    margin: 15px 0 12px;
+    font-size: 15px;
+  }
+
+  .catalog-card .favorite-button {
+    top: 10px;
+    right: 10px;
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+
+  .catalog-details-button,
+  .catalog-cart-button {
+    min-height: 40px;
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+
+  .catalog-filter {
+    margin-bottom: 20px;
+  }
+}
+
+/* Узкие телефоны */
+
+@media (max-width: 380px) {
+  .catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 340px;
+  }
+
+  .catalog-card-image-link {
+    height: 260px;
+  }
+
+  .catalog-card-info {
+    padding: 16px;
+  }
 }
