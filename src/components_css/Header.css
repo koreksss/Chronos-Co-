@@ -1,10 +1,10 @@
-/* Шапка сайта */
+/* ШАПКА */
 
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 1000;
+  z-index: 1100;
 
   width: 100%;
   height: 82px;
@@ -17,9 +17,10 @@
   background: #071a36;
   color: white;
   border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+  box-sizing: border-box;
 }
 
-/* Логотип */
+/* ЛОГОТИП */
 
 .site-logo {
   color: white;
@@ -27,9 +28,10 @@
   font-size: 27px;
   font-weight: 600;
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 
-/* Навигация */
+/* НАВИГАЦИЯ */
 
 .site-nav {
   display: flex;
@@ -47,7 +49,7 @@
   opacity: 0.7;
 }
 
-/* Правая часть шапки */
+/* ПРАВАЯ ЧАСТЬ */
 
 .header-actions {
   display: flex;
@@ -60,36 +62,56 @@
   text-decoration: none;
 }
 
-/* Общие настройки иконок */
+/* ИКОНКИ ИЗБРАННОГО И КОРЗИНЫ */
 
 .header-actions .header-icon-link {
   position: relative;
 
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 
   width: 44px;
+  min-width: 44px;
   height: 44px;
-  flex-shrink: 0;
+  min-height: 44px;
 
+  flex: 0 0 44px;
+  box-sizing: border-box;
+
+  padding: 0;
   line-height: 1;
   text-decoration: none;
+  color: white;
+  border-radius: 6px;
 }
 
-/* Сердечко */
+/* ИКОНКА ИЗБРАННОГО */
 
 .favorite-header-link {
   font-size: 27px;
 }
 
-/* Корзина */
+/* ИКОНКА КОРЗИНЫ */
 
 .cart-header-link {
   font-size: 21px;
 }
 
-/* Кнопка входа */
+/* НАВЕДЕНИЕ НА ИКОНКИ */
+
+.header-actions .header-icon-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ФОКУС ДЛЯ КЛАВИАТУРНОЙ НАВИГАЦИИ */
+
+.header-actions .header-icon-link:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+/* КНОПКА ВХОДА */
 
 .header-actions .login-button {
   padding: 10px 20px;
@@ -98,7 +120,11 @@
   font-size: 15px;
 }
 
-/* Счётчик товаров в корзине */
+.header-actions .login-button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* СЧЁТЧИК КОРЗИНЫ */
 
 .cart-count {
   position: absolute;
@@ -115,8 +141,169 @@
 
   border-radius: 50%;
   background: #e53945;
-  color: #fff;
+  color: white;
 
   font-size: 11px;
   font-weight: 600;
+  box-sizing: border-box;
+}
+
+/* МОБИЛЬНАЯ КНОПКА */
+
+.mobile-menu-button {
+  display: none;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+}
+
+/* ЗАТЕМНЕНИЕ */
+
+.mobile-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+
+  background: rgba(0, 0, 0, 0.55);
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.mobile-menu-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* БОКОВАЯ ПАНЕЛЬ */
+
+.mobile-menu-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1201;
+
+  width: min(300px, 85vw);
+  height: 100vh;
+  height: 100dvh;
+
+  padding: 25px;
+  box-sizing: border-box;
+
+  background: #071a36;
+  color: white;
+
+  transform: translateX(-105%);
+  transition: transform 0.3s ease;
+
+  overflow-y: auto;
+  visibility: hidden;
+}
+
+.mobile-menu-drawer.open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+/* ЗАГОЛОВОК МОБИЛЬНОГО МЕНЮ */
+
+.mobile-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-bottom: 25px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* КНОПКА ЗАКРЫТИЯ */
+
+.mobile-menu-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+/* МОБИЛЬНАЯ НАВИГАЦИЯ */
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  padding-top: 15px;
+}
+
+.mobile-nav a {
+  padding: 16px 0;
+
+  color: white;
+  text-decoration: none;
+  font-size: 17px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mobile-nav a:hover {
+  color: #c9d2df;
+}
+
+/* МОБИЛЬНАЯ АДАПТАЦИЯ */
+
+@media (max-width: 768px) {
+  .site-header {
+    height: 82px;
+    padding: 0 16px;
+    justify-content: center;
+  }
+
+  .site-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    font-size: 23px;
+    white-space: nowrap;
+  }
+
+  .mobile-menu-button {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+
+    width: 42px;
+    height: 42px;
+    z-index: 1101;
+  }
+
+  .mobile-menu-button span {
+    display: block;
+    width: 24px;
+    height: 2px;
+
+    background: white;
+    border-radius: 2px;
+  }
+
+  .site-nav,
+  .header-actions {
+    display: none;
+  }
 }

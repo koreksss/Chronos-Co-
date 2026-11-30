@@ -35,8 +35,8 @@ function getSavedClient(): Client | null {
 function Header() {
   const [client, setClient] = useState<Client | null>(getSavedClient);
   const [cartCount, setCartCount] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Обновление информации о пользователе
   useEffect(() => {
     function updateClient() {
       setClient(getSavedClient());
@@ -51,7 +51,6 @@ function Header() {
     };
   }, []);
 
-  // Загрузка количества товаров из корзины
   const loadCartCount = useCallback(async () => {
     if (!client?.ClientID) {
       setCartCount(0);
@@ -70,18 +69,17 @@ function Header() {
 
       const data: CartItem[] = await response.json();
 
-      const totalQuantity = data.reduce(
-        (sum, item) => sum + Number(item.Quantity || 0),
-        0
+      setCartCount(
+        data.reduce(
+          (sum, item) => sum + Number(item.Quantity || 0),
+          0
+        )
       );
-
-      setCartCount(totalQuantity);
     } catch (error) {
       console.error("Ошибка загрузки корзины:", error);
     }
   }, [client?.ClientID]);
 
-  // Первоначальная загрузка и обработка изменений корзины
   useEffect(() => {
     loadCartCount();
 
@@ -103,56 +101,120 @@ function Header() {
     };
   }, [loadCartCount]);
 
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
   return (
-    <header className="site-header">
-      <Link to="/" className="site-logo">
-        Chronos & Co
-      </Link>
-
-      <nav className="site-nav">
-        <Link to="/">Главная</Link>
-        <Link to="/catalog">Каталог</Link>
-        <Link to="/brands">Бренды</Link>
-        <Link to="/about">О компании</Link>
-      </nav>
-
-      <div className="header-actions">
-        {/* Избранное */}
-        <Link
-          to="/favorites"
-          title="Избранное"
-          aria-label="Избранное"
-          className="header-icon-link favorite-header-link"
+    <>
+      <header className="site-header">
+        <button
+          className="mobile-menu-button"
+          type="button"
+          aria-label="Открыть меню"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
         >
-          ♡
+          <span />
+          <span />
+          <span />
+        </button>
+
+        <Link to="/" className="site-logo" onClick={closeMenu}>
+          Chronos & Co
         </Link>
 
-        {/* Корзина */}
-        <Link
-          to="/cart"
-          title="Корзина"
-          aria-label="Корзина"
-          className="cart-header-link header-icon-link"
-        >
-          🛒
+        <nav className="site-nav">
+          <Link to="/">Главная</Link>
+          <Link to="/catalog">Каталог</Link>
+          <Link to="/brands">Бренды</Link>
+          <Link to="/about">О компании</Link>
+        </nav>
 
-          {cartCount > 0 && (
-            <span className="cart-count">{cartCount}</span>
+        <div className="header-actions">
+          <Link
+            to="/favorites"
+            title="Избранное"
+            aria-label="Избранное"
+            className="header-icon-link favorite-header-link"
+          >
+            ♡
+          </Link>
+
+          <Link
+            to="/cart"
+            title="Корзина"
+            aria-label="Корзина"
+            className="cart-header-link header-icon-link"
+          >
+            🛒
+            {cartCount > 0 && (
+              <span className="cart-count">{cartCount}</span>
+            )}
+          </Link>
+
+          {client ? (
+            <Link to="/account" className="login-button">
+              {client.FirstName}
+            </Link>
+          ) : (
+            <Link to="/login" className="login-button">
+              Войти
+            </Link>
           )}
-        </Link>
+        </div>
+      </header>
 
-        {/* Вход или личный кабинет */}
-        {client ? (
-          <Link to="/account" className="login-button">
-            {client.FirstName}
+      <div
+        className={`mobile-menu-overlay ${menuOpen ? "visible" : ""}`}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+
+      <aside
+        className={`mobile-menu-drawer ${menuOpen ? "open" : ""}`}
+        aria-hidden={!menuOpen}
+      >
+        <div className="mobile-menu-heading">
+          <span>Меню</span>
+          <button
+            type="button"
+            className="mobile-menu-close"
+            aria-label="Закрыть меню"
+            onClick={closeMenu}
+          >
+            ×
+          </button>
+        </div>
+
+        <nav className="mobile-nav">
+          <Link to="/" onClick={closeMenu}>Главная</Link>
+          <Link to="/catalog" onClick={closeMenu}>Каталог</Link>
+          <Link to="/brands" onClick={closeMenu}>Бренды</Link>
+          <Link to="/about" onClick={closeMenu}>О компании</Link>
+          <Link to="/favorites" onClick={closeMenu}>Избранное</Link>
+          <Link to="/cart" onClick={closeMenu}>
+            Корзина {cartCount > 0 && `(${cartCount})`}
           </Link>
-        ) : (
-          <Link to="/login" className="login-button">
-            Войти
-          </Link>
-        )}
-      </div>
-    </header>
+
+          {client ? (
+            <Link to="/account" onClick={closeMenu}>
+              Личный кабинет
+            </Link>
+          ) : (
+            <Link to="/login" onClick={closeMenu}>Войти</Link>
+          )}
+        </nav>
+      </aside>
+    </>
   );
 }
 

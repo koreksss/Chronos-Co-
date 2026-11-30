@@ -1,3 +1,5 @@
+/* ГЛОБАЛЬНЫЕ СТИЛИ */
+
 * {
   box-sizing: border-box;
 }
@@ -14,13 +16,31 @@ a {
   font: inherit;
 }
 
+/* ПЛАВНАЯ ПРОКРУТКА */
+
 html {
   scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
-  scroll-padding-top: 82px;
 }
 
-/* Общие заголовки секций */
+/* ДЕСКТОП: АВТОМАТИЧЕСКАЯ ПРОКРУТКА ГЛАВНОЙ */
+
+@media (min-width: 769px) {
+  html:has(.home) {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 82px;
+  }
+}
+
+/* МОБИЛЬНЫЕ: АВТОМАТИЧЕСКАЯ ПРОКРУТКА ГЛАВНОЙ */
+
+@media (max-width: 768px) {
+  html:has(.home) {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 82px;
+  }
+}
+
+/* ОБЩИЕ ЗАГОЛОВКИ СЕКЦИЙ */
 
 .section-heading {
   text-align: center;
@@ -41,7 +61,8 @@ html {
   font-weight: 500;
 }
 
-/* Уведомления */
+/* УВЕДОМЛЕНИЯ */
+
 .app-toast {
   position: fixed;
   top: 25px;
@@ -82,11 +103,14 @@ html {
   background: #c94b4b;
 }
 
+/* АНИМАЦИЯ УВЕДОМЛЕНИЙ */
+
 @keyframes toastAppear {
   from {
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
