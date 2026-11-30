@@ -257,6 +257,9 @@ function ProductDetails() {
           <img
             src={getProductImageUrl(product.Image)}
             alt={product.ModelName}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
           />
         </div>
 

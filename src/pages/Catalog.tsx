@@ -20,12 +20,11 @@ interface CartItem {
   ProductID: number;
 }
 
-const API_URL = import.meta.env.PROD ? "" : "http://localhost:5000";
+const API_URL = import.meta.env.PROD ? "" : "http://localhost:5001";
 
 function Catalog() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [cartProductIds, setCartProductIds] = useState<number[]>([]);
   const [cartAddingId, setCartAddingId] = useState<number | null>(null);
@@ -40,24 +39,23 @@ function Catalog() {
   });
 
   const [searchParams] = useSearchParams();
+  const selectedBrand = searchParams.get("brand");
   const navigate = useNavigate();
 
-  const selectedBrand = searchParams.get("brand");
-
-  // Загружаем товары
+  // Загрузка товаров
   useEffect(() => {
     getProducts()
       .then((data) => {
         setProducts(data);
         setLoading(false);
       })
-      .catch(() => {
-        setError("Не удалось загрузить товары");
+      .catch((error) => {
+        console.error("Ошибка загрузки товаров:", error);
         setLoading(false);
       });
   }, []);
 
-  // Загружаем избранное пользователя
+  // Загрузка избранного
   useEffect(() => {
     if (!clientId) {
       setFavoriteIds([]);
@@ -81,7 +79,7 @@ function Catalog() {
           data.map((item: { ProductID: number }) => item.ProductID)
         );
       } catch (error) {
-        console.error(error);
+        console.error("Ошибка загрузки избранного:", error);
       }
     }
 
@@ -138,11 +136,11 @@ function Catalog() {
           : prev.filter((id) => id !== productId)
       );
 
-      console.error(error);
+      console.error("Ошибка обновления избранного:", error);
     }
   }
 
-  // Загружаем корзину пользователя
+  // Загрузка корзины
   useEffect(() => {
     if (!clientId) {
       setCartProductIds([]);
@@ -166,7 +164,7 @@ function Catalog() {
           ...new Set(data.map((item) => item.ProductID)),
         ]);
       } catch (error) {
-        console.error(error);
+        console.error("Ошибка загрузки корзины:", error);
       }
     }
 
@@ -212,117 +210,131 @@ function Catalog() {
 
       window.dispatchEvent(new Event("cart-updated"));
     } catch (error) {
-      console.error(error);
-
-      // Обновляем данные на случай, если товар уже добавлен
+      console.error("Ошибка добавления в корзину:", error);
       window.dispatchEvent(new Event("cart-updated"));
     } finally {
       setCartAddingId(null);
     }
   }
 
+  // Фильтрация товаров по бренду
   const filteredProducts = selectedBrand
     ? products.filter(
         (product) =>
-          product.BrandName.toLowerCase() === selectedBrand.toLowerCase()
+          product.BrandName?.trim().toLowerCase() ===
+          selectedBrand.trim().toLowerCase()
       )
     : products;
 
+  if (loading) {
+    return (
+      <main className="catalog-page">
+        <p>Загрузка товаров...</p>
+      </main>
+    );
+  }
+
   return (
-    <main className="catalog">
-      <div className="section-heading">
-        <p>CHRONOS & CO</p>
-        <h1>
-          {selectedBrand ? `Часы ${selectedBrand}` : "Каталог часов"}
-        </h1>
+    <main className="catalog-page">
+      <section className="catalog-heading">
+        <span>CHRONOS & CO</span>
+        <h1>Каталог часов</h1>
+        <p>Коллекция премиальных часов</p>
+      </section>
 
-        {selectedBrand && (
-          <Link to="/catalog" className="catalog-reset">
-            Посмотреть все бренды и модели
-          </Link>
-        )}
-      </div>
+      {selectedBrand && (
+        <div className="catalog-filter">
+          <p>
+            Бренд: <strong>{selectedBrand}</strong>
+          </p>
+          <Link to="/catalog">Сбросить фильтр</Link>
+        </div>
+      )}
 
-      {loading && <p className="catalog-message">Загрузка товаров...</p>}
+      {filteredProducts.length === 0 ? (
+        <div className="catalog-empty">
+          <h2>Товары не найдены</h2>
+          <p>Попробуйте выбрать другой бренд.</p>
+          <Link to="/catalog">Показать весь каталог</Link>
+        </div>
+      ) : (
+        <section className="catalog-grid">
+          {filteredProducts.map((product) => {
+            const isFavorite = favoriteIds.includes(product.ProductID);
+            const isInCart = cartProductIds.includes(product.ProductID);
+            const isAdding = cartAddingId === product.ProductID;
 
-      {error && <p className="catalog-message">{error}</p>}
+            return (
+              <article
+                className="catalog-card"
+                key={product.ProductID}
+              >
+                <button
+                  type="button"
+                  className={`favorite-button ${
+                    isFavorite ? "active" : ""
+                  }`}
+                  onClick={() => toggleFavorite(product.ProductID)}
+                  aria-label={
+                    isFavorite
+                      ? "Удалить из избранного"
+                      : "Добавить в избранное"
+                  }
+                  aria-pressed={isFavorite}
+                >
+                  {isFavorite ? "♥" : "♡"}
+                </button>
 
-      {!loading && !error && (
-        <>
-          {filteredProducts.length > 0 ? (
-            <div className="product-grid">
-              {filteredProducts.map((product) => {
-                const isFavorite = favoriteIds.includes(product.ProductID);
-                const isInCart = cartProductIds.includes(product.ProductID);
+                <Link
+                  to={`/catalog/${product.ProductID}`}
+                  className="catalog-card-image-link"
+                >
+                  <img
+                    src={getProductImageUrl(product.Image)}
+                    alt={`${product.BrandName} ${product.ModelName}`}
+                    loading="lazy"
+                  />
+                </Link>
 
-                return (
-                  <div className="product-card" key={product.ProductID}>
-                    <div className="product-image">
-                      {product.Image && (
-                        <img
-                          className="watch-image"
-                          src={getProductImageUrl(product.Image)}
-                          alt={product.ModelName}
-                        />
-                      )}
+                <div className="catalog-card-info">
+                  <p className="catalog-card-brand">
+                    {product.BrandName}
+                  </p>
 
-                      <button
-                        className={`favorite-button ${isFavorite ? "active" : ""}`}
-                        type="button"
-                        aria-label={
-                          isFavorite
-                            ? "Удалить из избранного"
-                            : "Добавить в избранное"
-                        }
-                        aria-pressed={isFavorite}
-                        onClick={() => toggleFavorite(product.ProductID)}
-                      >
-                        <span className="heart-icon">♥</span>
-                      </button>
-                    </div>
+                  <h2>{product.ModelName}</h2>
 
-                    <div className="product-info">
-                      <p className="product-brand">{product.BrandName}</p>
+                  <p className="catalog-card-category">
+                    {product.CategoryName}
+                  </p>
 
-                      <h2>{product.ModelName}</h2>
+                  <p className="catalog-card-price">
+                    {Number(product.Price).toLocaleString("ru-RU")} ₽
+                  </p>
 
-                      <p className="product-description">
-                        {product.Description}
-                      </p>
+                  <Link
+                    to={`/catalog/${product.ProductID}`}
+                    className="catalog-details-button"
+                  >
+                    Подробнее
+                  </Link>
 
-                      <div className="product-bottom">
-                        <span>
-                          {product.Price.toLocaleString("ru-RU")} ₽
-                        </span>
-
-                        <Link to={`/catalog/${product.ProductID}`}>
-                          Подробнее
-                        </Link>
-                      </div>
-
-                      <button
-                        className={`add-to-cart-button ${isInCart ? "in-cart" : ""}`}
-                        type="button"
-                        disabled={isInCart || cartAddingId === product.ProductID}
-                        onClick={() => addToCart(product.ProductID)}
-                      >
-                        {cartAddingId === product.ProductID
-                          ? "Добавление..."
-                          : isInCart
-                            ? "✓ В корзине"
-                            : "Добавить в корзину"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="catalog-message">
-              Часы этого бренда пока отсутствуют в каталоге.
-            </p>
-          )}
-        </>
+                  <button
+                    type="button"
+                    className="catalog-cart-button"
+                    onClick={() => addToCart(product.ProductID)}
+                    disabled={isInCart || isAdding}
+                  >
+                    {isAdding
+                      ? "Добавление..."
+                      : isInCart
+                      ? "В корзине"
+                      : "В корзину"}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
       )}
     </main>
   );
