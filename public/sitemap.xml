@@ -1,15 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
   <url>
-    <loc>https://example.com/</loc>
+    <loc>https://chronosco.localhost/</loc>
   </url>
+
   <url>
-    <loc>https://example.com/catalog</loc>
+    <loc>https://chronosco.localhost/catalog</loc>
   </url>
+
   <url>
-    <loc>https://example.com/brands</loc>
+    <loc>https://chronosco.localhost/brands</loc>
   </url>
+
   <url>
-    <loc>https://example.com/about</loc>
+    <loc>https://chronosco.localhost/about</loc>
   </url>
+
 </urlset>

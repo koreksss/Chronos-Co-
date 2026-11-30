@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /login
+Disallow: /account
 Disallow: /favorites
 Disallow: /cart
 
-Sitemap: https://example.com/sitemap.xml
+Sitemap: https://chronosco.localhost/sitemap.xml
