@@ -12,30 +12,46 @@
   height: 743px;
   min-height: 743px;
   padding: 80px 6%;
-
   display: flex;
   align-items: center;
+  overflow: hidden;
 
   background-color: #071a36;
-  background-image:
-    linear-gradient(
-      90deg,
-      rgba(7, 26, 54, 0.88) 0%,
-      rgba(7, 26, 54, 0.55) 40%,
-      rgba(7, 26, 54, 0.05) 100%
-    ),
-    url("https://xkvlpbxsahrgadbhrbge.supabase.co/storage/v1/object/public/product-images/hero-watch.png");
-
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   color: white;
-  scroll-snap-align: start;
+}
+
+.hero-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(7, 26, 54, 0.88) 0%,
+    rgba(7, 26, 54, 0.55) 40%,
+    rgba(7, 26, 54, 0.05) 100%
+  );
+
+  pointer-events: none;
 }
 
 .hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 600px;
 }
 
@@ -64,10 +80,10 @@
 .hero-button {
   display: inline-block;
   padding: 15px 30px;
-  background: #ffffff;
+  background: #fff;
   color: #071a36;
   text-decoration: none;
-  border: 1px solid #ffffff;
+  border: 1px solid #fff;
   border-radius: 2px;
   font-size: 14px;
   letter-spacing: 0.5px;
@@ -76,29 +92,50 @@
 
 .hero-button:hover {
   background: transparent;
-  color: #ffffff;
+  color: #fff;
 }
 
-/* КОЛЛЕКЦИИ */
+/* ЗАГОЛОВКИ СЕКЦИЙ */
+
+.section-heading {
+  margin-bottom: 45px;
+  text-align: center;
+}
+
+.section-heading p {
+  margin: 0 0 12px;
+  color: #8795a9;
+  font-size: 13px;
+  letter-spacing: 4px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #071a36;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 400;
+}
+
+/* ВТОРАЯ СЕКЦИЯ — КОЛЛЕКЦИИ */
 
 .categories {
-  height: 743px;
-  padding: 70px 70px;
+  min-height: 743px;
+  padding: 70px;
   background: #f2f3f5;
-  scroll-snap-align: start;
 }
 
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 25px;
   max-width: 1300px;
   margin: 0 auto;
 }
 
 .category-card {
-  height: 420px;
   position: relative;
+  display: block;
+  height: 420px;
   overflow: hidden;
   border-radius: 10px;
   text-decoration: none;
@@ -107,32 +144,29 @@
 
 .category-image {
   position: absolute;
+  z-index: 0;
   inset: 0;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
 
-.category-men {
-  background-image: url("https://xkvlpbxsahrgadbhrbge.supabase.co/storage/v1/object/public/product-images/men-watches.png");
-}
+  display: block;
+  width: 100%;
+  height: 100%;
 
-.category-women {
-  background-image: url("https://xkvlpbxsahrgadbhrbge.supabase.co/storage/v1/object/public/product-images/women-watches.png");
-}
-
-.category-premium {
-  background-image: url("https://xkvlpbxsahrgadbhrbge.supabase.co/storage/v1/object/public/product-images/premium-watches.png");
+  object-fit: cover;
+  object-position: center;
 }
 
 .category-card::after {
   content: "";
   position: absolute;
+  z-index: 1;
   inset: 0;
+
   background: linear-gradient(
     transparent 30%,
     rgba(7, 26, 54, 0.9)
   );
+
+  pointer-events: none;
 }
 
 .category-info {
@@ -155,11 +189,369 @@
   color: #d7dee8;
 }
 
-/* ПРЕМИАЛЬНАЯ КОЛЛЕКЦИЯ */
+/* ТРЕТЬЯ СЕКЦИЯ — ПРЕМИАЛЬНАЯ КОЛЛЕКЦИЯ */
 
 .featured {
-  height: 743px;
-  padding: 70px 70px;
-  background: #ffffff;
-  scroll-snap-align: start;
+  min-height: 743px;
+  padding: 70px;
+  background: #fff;
+}
+
+/* На компьютере стрелки и точки скрыты */
+
+.carousel-controls {
+  display: none;
+}
+
+/* ПЛАНШЕТЫ */
+
+@media (max-width: 768px) {
+  .home {
+    padding-top: 82px;
+    margin-top: 0;
+  }
+
+  .hero {
+    height: 600px;
+    min-height: 600px;
+    padding: 60px 5%;
+  }
+
+  .hero-image {
+    object-position: 60% center;
+  }
+
+  .hero-content {
+    max-width: 500px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 7vw, 54px);
+  }
+
+  .hero-description {
+    font-size: 17px;
+  }
+
+  .categories {
+    min-height: auto;
+    padding: 55px 25px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .category-card {
+    height: 320px;
+  }
+
+  .featured {
+    min-height: auto;
+    padding: 55px 25px 65px;
+  }
+
+  .featured .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* СМАРТФОНЫ */
+
+@media (max-width: 480px) {
+  /* ПЕРВЫЙ ЭКРАН */
+
+  .hero {
+    height: calc(100vh - 82px);
+    height: calc(100svh - 82px);
+    min-height: calc(100vh - 82px);
+    min-height: calc(100svh - 82px);
+
+    padding: 45px 22px;
+  }
+
+  .hero-image {
+    object-position: 75% center;
+  }
+
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+
+  .hero h1 {
+    font-size: 38px;
+    line-height: 1.15;
+  }
+
+  .hero-description {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .hero-button {
+    padding: 13px 20px;
+    font-size: 13px;
+  }
+
+  /* ОБЩИЕ ЗАГОЛОВКИ */
+
+  .section-heading {
+    margin-bottom: 35px;
+  }
+
+  .section-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  /* ВТОРАЯ СЕКЦИЯ — КОЛЛЕКЦИИ */
+
+  .categories {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: calc(100vh - 82px);
+    min-height: calc(100svh - 82px);
+
+    padding: 30px 18px;
+  }
+
+  .categories .section-heading {
+    margin-bottom: 25px;
+  }
+
+  .categories .section-heading p {
+    margin-bottom: 7px;
+    font-size: 13px;
+  }
+
+  .categories .section-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  /* Горизонтальная карусель коллекций */
+
+  .category-grid {
+    display: flex;
+    flex: 0 0 auto;
+
+    width: 100%;
+    max-width: none;
+
+    gap: 0;
+    margin: 0;
+    padding: 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .category-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-grid .category-card {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+
+    height: min(390px, 46svh);
+
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .category-info {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .category-info h3 {
+    font-size: 22px;
+  }
+
+  /* ТРЕТЬЯ СЕКЦИЯ — ПРЕМИАЛЬНАЯ КОЛЛЕКЦИЯ */
+
+  .featured {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: calc(100vh - 82px);
+    min-height: calc(100svh - 82px);
+
+    padding: 25px 18px;
+  }
+
+  .featured .section-heading {
+    margin-bottom: 22px;
+  }
+
+  .featured .section-heading p {
+    margin-bottom: 7px;
+    font-size: 13px;
+  }
+
+  .featured .section-heading h2 {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  /* Горизонтальная карусель товаров */
+
+  .featured .product-grid {
+    display: flex;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 0;
+    margin: 0;
+    padding: 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    grid-template-columns: none;
+
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .featured .product-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .featured .product-grid > .product-card {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* СТРЕЛКИ И ТОЧКИ КАРУСЕЛЕЙ */
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+
+    margin-top: 18px;
+    padding-bottom: 0;
+  }
+
+  .carousel-arrow {
+    display: inline-flex;
+    flex: 0 0 46px;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    padding: 0 0 3px;
+    margin: 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid #071a36;
+    border-radius: 50%;
+
+    background: #071a36;
+    color: white;
+
+    text-align: center;
+    line-height: 1;
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+
+    cursor: pointer;
+  }
+
+  .carousel-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .carousel-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .carousel-dots button {
+    width: 8px;
+    height: 8px;
+
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+
+    background: #c4cbd5;
+    cursor: pointer;
+  }
+
+  .carousel-dots button.active {
+    width: 20px;
+    border-radius: 10px;
+    background: #071a36;
+  }
+}
+
+/* АВТОМАТИЧЕСКАЯ ПРОКРУТКА — ДЕСКТОП */
+
+@media (min-width: 769px) {
+  .home > main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0;
+  }
+
+  .home .hero {
+    height: calc(100vh - 82px);
+    min-height: calc(100vh - 82px);
+  }
+
+  .home .categories,
+  .home .featured {
+    min-height: calc(100vh - 82px);
+  }
+}
+
+/* АВТОМАТИЧЕСКАЯ ПРОКРУТКА — МОБИЛЬНЫЕ */
+
+@media (max-width: 768px) {
+  .home > main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: 0;
+  }
+
+  .home .hero,
+  .home .categories,
+  .home .featured {
+    min-height: calc(100vh - 82px);
+    min-height: calc(100svh - 82px);
+  }
 }

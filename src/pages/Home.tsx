@@ -1,5 +1,5 @@
 import "../pages_css/Home.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getProducts } from "../services/api";
 import { getProductImageUrl } from "../services/storage";
@@ -22,6 +22,9 @@ interface CartItem {
 
 const API_URL = import.meta.env.PROD ? "" : "http://localhost:5000";
 
+const STORAGE_URL =
+  "https://xkvlpbxsahrgadbhrbge.supabase.co/storage/v1/object/public/product-images";
+
 function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,18 +43,20 @@ function Home() {
 
   const navigate = useNavigate();
 
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  const productsRef = useRef<HTMLDivElement>(null);
+
+  const [categoryIndex, setCategoryIndex] = useState(0);
+  const [productIndex, setProductIndex] = useState(0);
+
   useEffect(() => {
     getProducts()
-      .then((data) => {
-        setProducts(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
+      .then((data) => setProducts(data))
+      .catch((error) => console.error("Ошибка загрузки товаров:", error))
+      .finally(() => setLoading(false));
   }, []);
 
-  // Загружаем избранное
+  // Загрузка избранного
   useEffect(() => {
     if (!clientId) {
       setFavoriteIds([]);
@@ -80,7 +85,6 @@ function Home() {
     }
 
     loadFavorites();
-
     window.addEventListener("favorites-updated", loadFavorites);
 
     return () => {
@@ -136,7 +140,7 @@ function Home() {
     }
   }
 
-  // Загружаем корзину пользователя
+  // Загрузка корзины
   useEffect(() => {
     if (!clientId) {
       setCartProductIds([]);
@@ -165,7 +169,6 @@ function Home() {
     }
 
     loadCart();
-
     window.addEventListener("cart-updated", loadCart);
 
     return () => {
@@ -180,9 +183,7 @@ function Home() {
       return;
     }
 
-    if (cartProductIds.includes(productId)) {
-      return;
-    }
+    if (cartProductIds.includes(productId)) return;
 
     setCartAddingId(productId);
 
@@ -203,12 +204,9 @@ function Home() {
       }
 
       setCartProductIds((prev) => [...prev, productId]);
-
       window.dispatchEvent(new Event("cart-updated"));
     } catch (error) {
       console.error(error);
-
-      // Обновляем данные на случай, если товар уже добавлен
       window.dispatchEvent(new Event("cart-updated"));
     } finally {
       setCartAddingId(null);
@@ -219,10 +217,105 @@ function Home() {
     [12, 5, 2].includes(product.ProductID)
   );
 
+  // Получить карточки конкретной карусели
+  function getCards(container: HTMLDivElement) {
+    return Array.from(container.children).filter(
+      (child): child is HTMLElement => child instanceof HTMLElement
+    );
+  }
+
+  // Прокрутка только внутри карусели
+  function goToCard(
+    ref: React.RefObject<HTMLDivElement | null>,
+    index: number
+  ) {
+    const container = ref.current;
+    if (!container) return;
+
+    const cards = getCards(container);
+    const card = cards[index];
+
+    if (!card) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+
+    const targetLeft =
+      container.scrollLeft + cardRect.left - containerRect.left;
+
+    container.scrollTo({
+      left: targetLeft,
+      behavior: "smooth",
+    });
+  }
+
+  function moveCarousel(
+    ref: React.RefObject<HTMLDivElement | null>,
+    direction: number,
+    currentIndex: number
+  ) {
+    const container = ref.current;
+    if (!container) return;
+
+    const cards = getCards(container);
+    if (cards.length === 0) return;
+
+    const nextIndex = Math.max(
+      0,
+      Math.min(cards.length - 1, currentIndex + direction)
+    );
+
+    goToCard(ref, nextIndex);
+  }
+
+  // Определение активной карточки после свайпа
+  function getActiveIndex(container: HTMLDivElement) {
+    const cards = getCards(container);
+    const containerRect = container.getBoundingClientRect();
+
+    let closestIndex = 0;
+    let minDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const cardRect = card.getBoundingClientRect();
+      const distance = Math.abs(cardRect.left - containerRect.left);
+
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  }
+
+  function updateCategoryIndex() {
+    if (categoriesRef.current) {
+      setCategoryIndex(getActiveIndex(categoriesRef.current));
+    }
+  }
+
+  function updateProductIndex() {
+    if (productsRef.current) {
+      setProductIndex(getActiveIndex(productsRef.current));
+    }
+  }
+
   return (
     <div className="home">
       <main>
+        {/* Первый экран */}
         <section className="hero">
+          <img
+            className="hero-image"
+            src={`${STORAGE_URL}/hero-watch.webp`}
+            alt=""
+            aria-hidden="true"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+          />
+
           <div className="hero-content">
             <p className="hero-label">CHRONOS & CO</p>
             <h1>Искусство времени</h1>
@@ -235,19 +328,28 @@ function Home() {
           </div>
         </section>
 
+        {/* Коллекции */}
         <section className="categories">
           <div className="section-heading">
             <p>КОЛЛЕКЦИИ</p>
             <h2>Выберите свою коллекцию</h2>
           </div>
 
-          <div className="category-grid">
+          <div
+            className="category-grid"
+            ref={categoriesRef}
+            onScroll={updateCategoryIndex}
+          >
             <Link to="/catalog?category=men" className="category-card">
-              <div
-                className="category-image category-men"
-                role="img"
-                aria-label="Коллекция мужских часов"
+              <img
+                className="category-image"
+                src={`${STORAGE_URL}/men-watches.webp`}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
               />
+
               <div className="category-info">
                 <h3>Мужские часы</h3>
                 <span>Смотреть коллекцию →</span>
@@ -255,11 +357,15 @@ function Home() {
             </Link>
 
             <Link to="/catalog?category=women" className="category-card">
-              <div
-                className="category-image category-women"
-                role="img"
-                aria-label="Коллекция женских часов"
+              <img
+                className="category-image"
+                src={`${STORAGE_URL}/women-watches.webp`}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
               />
+
               <div className="category-info">
                 <h3>Женские часы</h3>
                 <span>Смотреть коллекцию →</span>
@@ -267,19 +373,58 @@ function Home() {
             </Link>
 
             <Link to="/catalog?category=premium" className="category-card">
-              <div
-                className="category-image category-premium"
-                role="img"
-                aria-label="Премиальная коллекция часов"
+              <img
+                className="category-image"
+                src={`${STORAGE_URL}/premium-watches.webp`}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
               />
+
               <div className="category-info">
                 <h3>Премиум коллекция</h3>
                 <span>Смотреть коллекцию →</span>
               </div>
             </Link>
           </div>
+
+          <div className="carousel-controls">
+            <button
+              type="button"
+              className="carousel-arrow"
+              aria-label="Предыдущая коллекция"
+              disabled={categoryIndex === 0}
+              onClick={() => moveCarousel(categoriesRef, -1, categoryIndex)}
+            >
+              ‹
+            </button>
+
+            <div className="carousel-dots">
+              {[0, 1, 2].map((index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-label={`Коллекция ${index + 1}`}
+                  className={categoryIndex === index ? "active" : ""}
+                  onClick={() => goToCard(categoriesRef, index)}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="carousel-arrow"
+              aria-label="Следующая коллекция"
+              disabled={categoryIndex >= 2}
+              onClick={() => moveCarousel(categoriesRef, 1, categoryIndex)}
+            >
+              ›
+            </button>
+          </div>
         </section>
 
+        {/* Премиальная коллекция */}
         <section className="featured">
           <div className="section-heading">
             <p>CHRONOS & CO</p>
@@ -291,67 +436,113 @@ function Home() {
           )}
 
           {!loading && (
-            <div className="product-grid">
-              {featuredProducts.map((product) => {
-                const isFavorite = favoriteIds.includes(product.ProductID);
-                const isInCart = cartProductIds.includes(product.ProductID);
+            <>
+              <div
+                className="product-grid"
+                ref={productsRef}
+                onScroll={updateProductIndex}
+              >
+                {featuredProducts.map((product) => {
+                  const isFavorite = favoriteIds.includes(product.ProductID);
+                  const isInCart = cartProductIds.includes(product.ProductID);
 
-                return (
-                  <div className="product-card" key={product.ProductID}>
-                    <div className="product-image">
-                      {product.Image && (
-                        <img
-                          className="watch-image"
-                          src={getProductImageUrl(product.Image)}
-                          alt={product.ModelName}
-                        />
-                      )}
+                  return (
+                    <div className="product-card" key={product.ProductID}>
+                      <div className="product-image">
+                        {product.Image && (
+                          <img
+                            className="watch-image"
+                            src={getProductImageUrl(product.Image)}
+                            alt={product.ModelName}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        )}
 
-                      <button
-                        className={`favorite-button ${isFavorite ? "active" : ""}`}
-                        type="button"
-                        aria-label={
-                          isFavorite
-                            ? "Удалить из избранного"
-                            : "Добавить в избранное"
-                        }
-                        aria-pressed={isFavorite}
-                        onClick={() => toggleFavorite(product.ProductID)}
-                      >
-                        <span className="heart-icon">♥</span>
-                      </button>
-                    </div>
-
-                    <div className="product-info">
-                      <p className="product-brand">{product.BrandName}</p>
-                      <h3>{product.ModelName}</h3>
-
-                      <div className="product-bottom">
-                        <span>
-                          {product.Price.toLocaleString("ru-RU")} ₽
-                        </span>
-                        <Link to={`/catalog/${product.ProductID}`}>
-                          Подробнее
-                        </Link>
+                        <button
+                          className={`favorite-button ${isFavorite ? "active" : ""}`}
+                          type="button"
+                          aria-label={
+                            isFavorite
+                              ? "Удалить из избранного"
+                              : "Добавить в избранное"
+                          }
+                          aria-pressed={isFavorite}
+                          onClick={() => toggleFavorite(product.ProductID)}
+                        >
+                          <span className="heart-icon">♥</span>
+                        </button>
                       </div>
 
-                      <button
-                        className={`add-to-cart-button ${isInCart ? "in-cart" : ""}`}
-                        type="button"
-                        disabled={isInCart || cartAddingId === product.ProductID}
-                        onClick={() => addToCart(product.ProductID)}
-                      >
-                        {cartAddingId === product.ProductID
-                          ? "Добавление..."
-                          : isInCart
-                            ? "✓ В корзине"
-                            : "Добавить в корзину"}
-                      </button>
+                      <div className="product-info">
+                        <p className="product-brand">{product.BrandName}</p>
+                        <h3>{product.ModelName}</h3>
+
+                        <div className="product-bottom">
+                          <span>
+                            {product.Price.toLocaleString("ru-RU")} ₽
+                          </span>
+                          <Link to={`/catalog/${product.ProductID}`}>
+                            Подробнее
+                          </Link>
+                        </div>
+
+                        <button
+                          className={`add-to-cart-button ${isInCart ? "in-cart" : ""}`}
+                          type="button"
+                          disabled={
+                            isInCart || cartAddingId === product.ProductID
+                          }
+                          onClick={() => addToCart(product.ProductID)}
+                        >
+                          {cartAddingId === product.ProductID
+                            ? "Добавление..."
+                            : isInCart
+                              ? "✓ В корзине"
+                              : "Добавить в корзину"}
+                        </button>
+                      </div>
                     </div>
+                  );
+                })}
+              </div>
+
+              {featuredProducts.length > 0 && (
+                <div className="carousel-controls">
+                  <button
+                    type="button"
+                    className="carousel-arrow"
+                    aria-label="Предыдущий товар"
+                    disabled={productIndex === 0}
+                    onClick={() => moveCarousel(productsRef, -1, productIndex)}
+                  >
+                    ‹
+                  </button>
+
+                  <div className="carousel-dots">
+                    {featuredProducts.map((product, index) => (
+                      <button
+                        key={product.ProductID}
+                        type="button"
+                        aria-label={`Товар ${index + 1}`}
+                        className={productIndex === index ? "active" : ""}
+                        onClick={() => goToCard(productsRef, index)}
+                      />
+                    ))}
                   </div>
-                );
-              })}
-            </div>
+
+                  <button
+                    type="button"
+                    className="carousel-arrow"
+                    aria-label="Следующий товар"
+                    disabled={productIndex >= featuredProducts.length - 1}
+                    onClick={() => moveCarousel(productsRef, 1, productIndex)}
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </section>
       </main>
