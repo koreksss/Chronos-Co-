@@ -54,10 +54,7 @@ function Cart() {
   const [form, setForm] = useState<DeliveryForm>(initialForm);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
 
-  // Последние известные количества товаров.
   const latestQuantities = useRef(new Map<number, number>());
-
-  // Очереди запросов для отдельных моделей часов.
   const quantityRequests = useRef(new Map<number, Promise<void>>());
 
   const [clientId] = useState<number | null>(() => {
@@ -77,7 +74,7 @@ function Cart() {
     );
   }, []);
 
-  // Мгновенная передача количества другим компонентам.
+  // Передача количества другим компонентам.
   const notifyCartUpdated = useCallback(() => {
     window.dispatchEvent(
       new CustomEvent("cart-updated", {
@@ -88,26 +85,27 @@ function Cart() {
     );
   }, [getTotalQuantity]);
 
-  // Загрузка корзины.
-  const loadCart = useCallback(async () => {
-    if (!clientId) {
-      setItems([]);
-      latestQuantities.current.clear();
-      setLoading(false);
-      notifyCartUpdated();
-      return;
+  // Получение данных корзины без изменения состояния React.
+  const fetchCartData = useCallback(async (): Promise<CartItem[]> => {
+    if (!clientId) return [];
+
+    const response = await fetch(`${API_URL}/api/cart/${clientId}`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      throw new Error("Не удалось загрузить корзину");
     }
 
+    return response.json();
+  }, [clientId]);
+
+  // Повторная загрузка корзины после действий пользователя.
+  const loadCart = useCallback(async () => {
+    if (!clientId) return;
+
     try {
-      const response = await fetch(`${API_URL}/api/cart/${clientId}`, {
-        cache: "no-store",
-      });
-
-      if (!response.ok) {
-        throw new Error("Не удалось загрузить корзину");
-      }
-
-      const data: CartItem[] = await response.json();
+      const data = await fetchCartData();
 
       setItems(data);
 
@@ -125,13 +123,48 @@ function Cart() {
     } finally {
       setLoading(false);
     }
-  }, [clientId, notifyCartUpdated]);
+  }, [clientId, fetchCartData, notifyCartUpdated]);
 
-  // Загружаем корзину только при открытии страницы.
-  // Не слушаем cart-updated, чтобы не перезаписывать локальные изменения.
+  // Начальная загрузка корзины.
   useEffect(() => {
-    loadCart();
-  }, [loadCart]);
+    if (!clientId) return;
+
+    let cancelled = false;
+
+    async function loadInitialCart() {
+      try {
+        const data = await fetchCartData();
+
+        if (cancelled) return;
+
+        setItems(data);
+
+        latestQuantities.current.clear();
+
+        data.forEach((item) => {
+          latestQuantities.current.set(item.ProductID, item.Quantity);
+        });
+
+        setError("");
+        notifyCartUpdated();
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error(error);
+        setError("Не удалось загрузить корзину. Попробуйте обновить страницу.");
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadInitialCart();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clientId, fetchCartData, notifyCartUpdated]);
 
   // Обновление количества товара.
   function updateQuantity(item: CartItem, difference: number) {
@@ -149,10 +182,8 @@ function Cart() {
 
     if (newQuantity === currentQuantity) return;
 
-    // Сразу сохраняем новое количество.
     latestQuantities.current.set(item.ProductID, newQuantity);
 
-    // Мгновенно обновляем интерфейс.
     setItems((prev) =>
       prev.map((cartItem) =>
         cartItem.ProductID === item.ProductID
@@ -162,11 +193,8 @@ function Cart() {
     );
 
     setError("");
-
-    // Сразу обновляем счётчик в шапке.
     notifyCartUpdated();
 
-    // Предыдущий запрос этой модели должен завершиться раньше нового.
     const previousRequest =
       quantityRequests.current.get(item.ProductID) ?? Promise.resolve();
 
@@ -236,14 +264,11 @@ function Cart() {
     setUpdatingIds((prev) => [...prev, item.ProductID]);
     setError("");
 
-    // Сразу убираем товар с экрана.
     setItems((prev) =>
       prev.filter((cartItem) => cartItem.ProductID !== item.ProductID)
     );
 
     latestQuantities.current.delete(item.ProductID);
-
-    // Сразу обновляем счётчик в шапке.
     notifyCartUpdated();
 
     const currentRequest = previousRequest
@@ -560,7 +585,6 @@ function Cart() {
         </div>
       )}
 
-      {/* Модальное окно оформления заказа */}
       {checkoutOpen && (
         <div
           className="checkout-overlay"

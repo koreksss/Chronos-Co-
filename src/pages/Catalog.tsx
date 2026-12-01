@@ -58,7 +58,6 @@ function Catalog() {
   // Загрузка избранного
   useEffect(() => {
     if (!clientId) {
-      setFavoriteIds([]);
       return;
     }
 
@@ -143,7 +142,6 @@ function Catalog() {
   // Загрузка корзины
   useEffect(() => {
     if (!clientId) {
-      setCartProductIds([]);
       return;
     }
 

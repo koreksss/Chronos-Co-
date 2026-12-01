@@ -61,7 +61,6 @@ function ProductDetails() {
   // Загружаем избранное пользователя
   useEffect(() => {
     if (!clientId) {
-      setFavoriteIds([]);
       return;
     }
 
@@ -149,7 +148,6 @@ function ProductDetails() {
   // Загружаем корзину пользователя
   useEffect(() => {
     if (!clientId) {
-      setCartProductIds([]);
       return;
     }
 

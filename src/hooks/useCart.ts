@@ -12,11 +12,9 @@ const API_URL = import.meta.env.PROD ? "" : "http://localhost:5001";
 export function useCart(clientId: number | null) {
   const [cartItems, setCartItems] = useState<CartEntry[]>([]);
 
-  const loadCart = useCallback(async () => {
-    if (!clientId) {
-      setCartItems([]);
-      return;
-    }
+  // Получить данные корзины без изменения состояния.
+  const fetchCart = useCallback(async (): Promise<CartEntry[] | null> => {
+    if (!clientId) return null;
 
     try {
       const response = await fetch(`${API_URL}/api/cart/${clientId}`, {
@@ -28,23 +26,48 @@ export function useCart(clientId: number | null) {
       }
 
       const data: CartEntry[] = await response.json();
-      setCartItems(data);
+
+      return data;
     } catch (error) {
       console.error(error);
+      return null;
     }
   }, [clientId]);
 
+  // Загрузить корзину и обновить состояние.
+  const loadCart = useCallback(async () => {
+    const data = await fetchCart();
+
+    if (data !== null) {
+      setCartItems(data);
+    }
+  }, [fetchCart]);
+
+  // Первоначальная загрузка корзины и обработка изменений.
   useEffect(() => {
-    loadCart();
+    if (!clientId) return;
+
+    let cancelled = false;
+
+    async function initialLoad() {
+      const data = await fetchCart();
+
+      if (!cancelled && data !== null) {
+        setCartItems(data);
+      }
+    }
+
+    void initialLoad();
 
     window.addEventListener("cart-updated", loadCart);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("cart-updated", loadCart);
     };
-  }, [loadCart]);
+  }, [clientId, fetchCart, loadCart]);
 
-  // Получить количество конкретной модели
+  // Получить количество конкретной модели.
   const getQuantity = useCallback(
     (productId: number) => {
       return (
@@ -54,7 +77,7 @@ export function useCart(clientId: number | null) {
     [cartItems]
   );
 
-  // Добавить модель или увеличить количество
+  // Добавить модель или увеличить количество.
   const addToCart = useCallback(
     async (productId: number) => {
       if (!clientId) return;
@@ -99,7 +122,39 @@ export function useCart(clientId: number | null) {
     [clientId, loadCart]
   );
 
-  // Установить новое количество
+  // Полностью удалить модель.
+  const removeFromCart = useCallback(
+    async (productId: number) => {
+      if (!clientId) return;
+
+      const previousItems = cartItems;
+
+      setCartItems((prev) =>
+        prev.filter((item) => item.ProductID !== productId)
+      );
+
+      try {
+        const response = await fetch(
+          `${API_URL}/api/cart/${clientId}/${productId}`,
+          { method: "DELETE" }
+        );
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || "Не удалось удалить товар");
+        }
+
+        window.dispatchEvent(new Event("cart-updated"));
+      } catch (error) {
+        console.error(error);
+        setCartItems(previousItems);
+        await loadCart();
+      }
+    },
+    [clientId, cartItems, loadCart]
+  );
+
+  // Установить новое количество.
   const updateQuantity = useCallback(
     async (productId: number, quantity: number) => {
       if (!clientId) return;
@@ -141,39 +196,7 @@ export function useCart(clientId: number | null) {
         await loadCart();
       }
     },
-    [clientId, cartItems, loadCart]
-  );
-
-  // Полностью удалить модель
-  const removeFromCart = useCallback(
-    async (productId: number) => {
-      if (!clientId) return;
-
-      const previousItems = cartItems;
-
-      setCartItems((prev) =>
-        prev.filter((item) => item.ProductID !== productId)
-      );
-
-      try {
-        const response = await fetch(
-          `${API_URL}/api/cart/${clientId}/${productId}`,
-          { method: "DELETE" }
-        );
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          throw new Error(data.error || "Не удалось удалить товар");
-        }
-
-        window.dispatchEvent(new Event("cart-updated"));
-      } catch (error) {
-        console.error(error);
-        setCartItems(previousItems);
-        await loadCart();
-      }
-    },
-    [clientId, cartItems, loadCart]
+    [clientId, cartItems, loadCart, removeFromCart]
   );
 
   return {

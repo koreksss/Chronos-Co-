@@ -17,16 +17,15 @@ interface Favorite {
 const API_URL = import.meta.env.PROD ? "" : "http://localhost:5000";
 
 function Favorites() {
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
   const client = JSON.parse(localStorage.getItem("client") || "null");
   const clientId = client?.ClientID;
 
+  const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [loading, setLoading] = useState(Boolean(clientId));
+  const [error, setError] = useState("");
+
   useEffect(() => {
     if (!clientId) {
-      setLoading(false);
       return;
     }
 

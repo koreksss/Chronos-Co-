@@ -37,9 +37,17 @@ function Header() {
   const [cartCount, setCartCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const clientId = client?.ClientID;
+
   useEffect(() => {
     function updateClient() {
-      setClient(getSavedClient());
+      const savedClient = getSavedClient();
+
+      setClient(savedClient);
+
+      if (!savedClient) {
+        setCartCount(0);
+      }
     }
 
     window.addEventListener("client-updated", updateClient);
@@ -51,15 +59,13 @@ function Header() {
     };
   }, []);
 
-  const loadCartCount = useCallback(async () => {
-    if (!client?.ClientID) {
-      setCartCount(0);
-      return;
-    }
+  // Получение количества товаров в корзине без изменения состояния.
+  const fetchCartCount = useCallback(async (): Promise<number | null> => {
+    if (!clientId) return null;
 
     try {
       const response = await fetch(
-        `${API_URL}/api/cart/${client.ClientID}`,
+        `${API_URL}/api/cart/${clientId}`,
         { cache: "no-store" }
       );
 
@@ -69,19 +75,29 @@ function Header() {
 
       const data: CartItem[] = await response.json();
 
-      setCartCount(
-        data.reduce(
-          (sum, item) => sum + Number(item.Quantity || 0),
-          0
-        )
+      return data.reduce(
+        (sum, item) => sum + Number(item.Quantity || 0),
+        0
       );
     } catch (error) {
       console.error("Ошибка загрузки корзины:", error);
+      return null;
     }
-  }, [client?.ClientID]);
+  }, [clientId]);
 
+  // Загрузка количества товаров и обработка изменений корзины.
   useEffect(() => {
-    loadCartCount();
+    let cancelled = false;
+
+    async function updateCartCount() {
+      const total = await fetchCartCount();
+
+      if (!cancelled && total !== null) {
+        setCartCount(total);
+      }
+    }
+
+    void updateCartCount();
 
     function handleCartUpdated(event: Event) {
       const customEvent = event as CartUpdatedEvent;
@@ -90,16 +106,17 @@ function Header() {
       if (typeof total === "number") {
         setCartCount(total);
       } else {
-        loadCartCount();
+        void updateCartCount();
       }
     }
 
     window.addEventListener("cart-updated", handleCartUpdated);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("cart-updated", handleCartUpdated);
     };
-  }, [loadCartCount]);
+  }, [fetchCartCount]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -129,7 +146,7 @@ function Header() {
         </button>
 
         <Link to="/" className="site-logo" onClick={closeMenu}>
-          Chronos & Co
+          Chronos &amp; Co
         </Link>
 
         <nav className="site-nav">

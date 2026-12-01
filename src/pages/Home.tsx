@@ -147,7 +147,6 @@ function Home() {
   // Загрузка избранного.
   useEffect(() => {
     if (!clientId) {
-      setFavoriteIds([]);
       return;
     }
 
@@ -231,7 +230,6 @@ function Home() {
   // Загрузка корзины.
   useEffect(() => {
     if (!clientId) {
-      setCartProductIds([]);
       return;
     }
 
