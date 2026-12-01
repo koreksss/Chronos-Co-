@@ -49,6 +49,94 @@ function Home() {
   const [categoryIndex, setCategoryIndex] = useState(0);
   const [productIndex, setProductIndex] = useState(0);
 
+  // Автопереходы между первыми тремя секциями главной страницы.
+  // После третьей секции прокрутка остаётся обычной.
+  useEffect(() => {
+    let isAnimating = false;
+    let animationTimer: number | undefined;
+
+    const headerOffset = 82;
+
+    function handleWheel(event: WheelEvent) {
+      // Не перехватываем прокрутку внутри горизонтальных каруселей.
+      if (
+        event.target instanceof Element &&
+        event.target.closest(".category-grid, .product-grid")
+      ) {
+        return;
+      }
+
+      // Автопереход выполняется только при прокрутке вниз.
+      if (event.deltaY <= 0) return;
+
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          ".home > main > section"
+        )
+      );
+
+      if (sections.length < 3) return;
+
+      // Определяем ближайшую секцию.
+      const currentIndex = sections
+        .slice(0, 3)
+        .map((section, index) => {
+          const sectionTop =
+            section.getBoundingClientRect().top +
+            window.scrollY -
+            headerOffset;
+
+          return {
+            index,
+            distance: Math.abs(window.scrollY - sectionTop),
+          };
+        })
+        .reduce((closest, current) =>
+          current.distance < closest.distance ? current : closest
+        ).index;
+
+      // На третьей секции и ниже оставляем обычную прокрутку.
+      if (currentIndex >= 2) return;
+
+      // Не допускаем повторного перехода во время анимации.
+      if (isAnimating) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      isAnimating = true;
+
+      const nextSection = sections[currentIndex + 1];
+
+      const targetPosition =
+        nextSection.getBoundingClientRect().top +
+        window.scrollY -
+        headerOffset;
+
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: "smooth",
+      });
+
+      window.clearTimeout(animationTimer);
+
+      animationTimer = window.setTimeout(() => {
+        isAnimating = false;
+      }, 900);
+    }
+
+    window.addEventListener("wheel", handleWheel, {
+      passive: false,
+    });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.clearTimeout(animationTimer);
+    };
+  }, []);
+
+  // Загрузка товаров.
   useEffect(() => {
     getProducts()
       .then((data) => setProducts(data))
@@ -56,7 +144,7 @@ function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Загрузка избранного
+  // Загрузка избранного.
   useEffect(() => {
     if (!clientId) {
       setFavoriteIds([]);
@@ -92,7 +180,7 @@ function Home() {
     };
   }, [clientId]);
 
-  // Добавление и удаление из избранного
+  // Добавление и удаление из избранного.
   async function toggleFavorite(productId: number) {
     if (!clientId) {
       navigate("/login");
@@ -140,7 +228,7 @@ function Home() {
     }
   }
 
-  // Загрузка корзины
+  // Загрузка корзины.
   useEffect(() => {
     if (!clientId) {
       setCartProductIds([]);
@@ -176,7 +264,7 @@ function Home() {
     };
   }, [clientId]);
 
-  // Добавление товара в корзину
+  // Добавление товара в корзину.
   async function addToCart(productId: number) {
     if (!clientId) {
       navigate("/login");
@@ -217,14 +305,14 @@ function Home() {
     [12, 5, 2].includes(product.ProductID)
   );
 
-  // Получить карточки конкретной карусели
+  // Получить карточки конкретной карусели.
   function getCards(container: HTMLDivElement) {
     return Array.from(container.children).filter(
       (child): child is HTMLElement => child instanceof HTMLElement
     );
   }
 
-  // Прокрутка только внутри карусели
+  // Прокрутка только внутри карусели.
   function goToCard(
     ref: React.RefObject<HTMLDivElement | null>,
     index: number
@@ -268,7 +356,7 @@ function Home() {
     goToCard(ref, nextIndex);
   }
 
-  // Определение активной карточки после свайпа
+  // Определение активной карточки после свайпа.
   function getActiveIndex(container: HTMLDivElement) {
     const cards = getCards(container);
     const containerRect = container.getBoundingClientRect();
@@ -460,7 +548,9 @@ function Home() {
                         )}
 
                         <button
-                          className={`favorite-button ${isFavorite ? "active" : ""}`}
+                          className={`favorite-button ${
+                            isFavorite ? "active" : ""
+                          }`}
                           type="button"
                           aria-label={
                             isFavorite
@@ -488,7 +578,9 @@ function Home() {
                         </div>
 
                         <button
-                          className={`add-to-cart-button ${isInCart ? "in-cart" : ""}`}
+                          className={`add-to-cart-button ${
+                            isInCart ? "in-cart" : ""
+                          }`}
                           type="button"
                           disabled={
                             isInCart || cartAddingId === product.ProductID
@@ -535,8 +627,12 @@ function Home() {
                     type="button"
                     className="carousel-arrow"
                     aria-label="Следующий товар"
-                    disabled={productIndex >= featuredProducts.length - 1}
-                    onClick={() => moveCarousel(productsRef, 1, productIndex)}
+                    disabled={
+                      productIndex >= featuredProducts.length - 1
+                    }
+                    onClick={() =>
+                      moveCarousel(productsRef, 1, productIndex)
+                    }
                   >
                     ›
                   </button>

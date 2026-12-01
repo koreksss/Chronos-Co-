@@ -519,39 +519,20 @@
   }
 }
 
-/* АВТОМАТИЧЕСКАЯ ПРОКРУТКА — ДЕСКТОП */
+/* АВТОПРОКРУТКА ГЛАВНОЙ СТРАНИЦЫ */
 
 @media (min-width: 769px) {
   .home > main > section {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
+    scroll-snap-stop: normal;
     scroll-margin-top: 0;
   }
-
-  .home .hero {
-    height: calc(100vh - 82px);
-    min-height: calc(100vh - 82px);
-  }
-
-  .home .categories,
-  .home .featured {
-    min-height: calc(100vh - 82px);
-  }
 }
-
-/* АВТОМАТИЧЕСКАЯ ПРОКРУТКА — МОБИЛЬНЫЕ */
 
 @media (max-width: 768px) {
   .home > main > section {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
+    scroll-snap-stop: normal;
     scroll-margin-top: 0;
-  }
-
-  .home .hero,
-  .home .categories,
-  .home .featured {
-    min-height: calc(100vh - 82px);
-    min-height: calc(100svh - 82px);
   }
 }
