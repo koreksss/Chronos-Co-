@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
+
 import "./App.css";
 
 import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
 import Catalog from "./pages/Catalog";
@@ -184,28 +191,34 @@ function App() {
     <BrowserRouter>
       <PageSEO />
 
-      <Header />
+      <div className="app-layout">
+        <Header />
 
-      {toast && (
-        <div className={`app-toast ${toast.type}`}>
-          <span className="toast-icon">
-            {toast.type === "success" ? "✓" : "!"}
-          </span>
-          {toast.message}
-        </div>
-      )}
+        {toast && (
+          <div className={`app-toast ${toast.type}`}>
+            <span className="toast-icon">
+              {toast.type === "success" ? "✓" : "!"}
+            </span>
+            {toast.message}
+          </div>
+        )}
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/catalog/:id" element={<ProductDetails />} />
-        <Route path="/brands" element={<Brands />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/account" element={<Account />} />
-        <Route path="/favorites" element={<Favorites />} />
-        <Route path="/cart" element={<Cart />} />
-      </Routes>
+        <main className="app-main">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/catalog" element={<Catalog />} />
+            <Route path="/catalog/:id" element={<ProductDetails />} />
+            <Route path="/brands" element={<Brands />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="/cart" element={<Cart />} />
+          </Routes>
+        </main>
+
+        <Footer />
+      </div>
     </BrowserRouter>
   );
 }
